@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía HTTP — Ayuda | FCE_Lab_Transformación Digital</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e2a;
+    --border: #252a38;
+    --border2: #2e3448;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #3d4a63;
+    --accent: #6ee7b7;
+    --accent2: #34d399;
+    --get: #60a5fa;
+    --post: #a78bfa;
+    --put: #fbbf24;
+    --patch: #fb923c;
+    --delete: #f87171;
+    --neutral: #94a3b8;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .logo {
+    font-family: var(--sans);
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+  }
+  .logo span { color: var(--text-muted); font-weight: 400; }
+
+  .tagline {
+    font-size: 11px;
+    color: var(--text-dim);
+    border-left: 1px solid var(--border2);
+    padding-left: 12px;
+    margin-left: 4px;
+    flex: 1;
+  }
+
+  .btn-back {
+    background: none;
+    border: 1px solid var(--border2);
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .btn-back:hover { border-color: var(--accent); color: var(--accent); }
+
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    flex-shrink: 0;
+    padding: 10px 0;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .category-title {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 14px 16px 6px;
+  }
+
+  .topic-item {
+    padding: 9px 16px;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.12s;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topic-item:hover { background: var(--surface2); }
+  .topic-item.active { background: var(--surface2); border-left-color: var(--accent); color: var(--accent); }
+
+  .topic-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Content */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 40px;
+  }
+  .content::-webkit-scrollbar { width: 5px; }
+  .content::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .content-header {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 6px;
+  }
+
+  .content-title {
+    font-family: var(--sans);
+    font-size: 26px;
+    font-weight: 800;
+  }
+
+  .content-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .content-sub {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 24px;
+    max-width: 700px;
+    line-height: 1.6;
+  }
+
+  .block { max-width: 780px; margin-bottom: 22px; }
+
+  .block h3 {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 8px;
+  }
+
+  .block p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .block ul { padding-left: 20px; margin-bottom: 8px; }
+  .block li { font-size: 13px; line-height: 1.8; color: var(--text); }
+  .block li b, .block p b { color: var(--accent); font-weight: 600; }
+  .block code { background: var(--surface2); padding: 1px 6px; border-radius: 4px; font-size: 12px; color: var(--accent); }
+
+  .example-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .example-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .example-card pre {
+    margin: 0;
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-x: auto;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .compare-row {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .compare-col {
+    flex: 1;
+    min-width: 260px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .compare-col h4 {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .m-GET { color: var(--get); } .bg-GET { background: rgba(96,165,250,0.15); border: 1px solid rgba(96,165,250,0.3); }
+  .m-POST { color: var(--post); } .bg-POST { background: rgba(167,139,250,0.15); border: 1px solid rgba(167,139,250,0.3); }
+  .m-PUT { color: var(--put); } .bg-PUT { background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.3); }
+  .m-PATCH { color: var(--patch); } .bg-PATCH { background: rgba(251,146,60,0.15); border: 1px solid rgba(251,146,60,0.3); }
+  .m-DELETE { color: var(--delete); } .bg-DELETE { background: rgba(248,113,113,0.15); border: 1px solid rgba(248,113,113,0.3); }
+  .m-NEUTRAL { color: var(--neutral); } .bg-NEUTRAL { background: rgba(148,163,184,0.15); border: 1px solid rgba(148,163,184,0.3); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">HTTP<span>/</span>LAB. AYUDA</div>
+  <div class="tagline">Guía rápida de métodos, params, headers, body y auth</div>
+  <a class="btn-back" href="rest-client.html">← Volver al cliente</a>
+</header>
+
+<div class="main">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="content" id="content"></div>
+</div>
+
+<script>
+  // -----------------------------------------------------------------
+  // Para agregar o editar un tema: sumá/edita un objeto en este array.
+  // category agrupa visualmente en la barra lateral.
+  // color: GET | POST | PUT | PATCH | DELETE | NEUTRAL (define el badge).
+  // -----------------------------------------------------------------
+  const TOPICS = [
+
+    {
+      id: 'intro',
+      category: 'Introducción',
+      title: 'Sobre este cliente',
+      color: 'NEUTRAL',
+      html: `
+        <p>Esta página funciona como un <b>cliente HTTP</b> para practicar conceptos de API REST: armar un request, enviarlo y ver la respuesta real del servidor.</p>
+        <div class="block">
+          <h3>Para qué se puede usar</h3>
+          <ul>
+            <li>Practicar los métodos HTTP y los conceptos de esta guía contra APIs de prueba.</li>
+            <li>Conectar con otras herramientas, por ejemplo disparar un <b>webhook de n8n</b> y ver qué responde.</li>
+            <li>Probar y depurar APIs o herramientas que desarrolles vos mismo, viendo la respuesta exacta (status, headers, body).</li>
+          </ul>
+        </div>
+        <div class="block">
+          <h3>Cómo está dividida la pantalla</h3>
+          <div class="compare-row">
+            <div class="compare-col">
+              <h4 class="m-GET">Izquierda — Historial</h4>
+              <p>Lista de los últimos requests enviados (método, URL, status). Por ahora <b>no se guarda</b> de forma persistente: sirve para ir y volver mientras estás trabajando en la sesión, no para guardar tu trabajo a largo plazo.</p>
+            </div>
+            <div class="compare-col">
+              <h4 class="m-POST">Centro — Constructor de requests</h4>
+              <p>Acá armás la operación a probar: método, URL, y en las pestañas <b>Params</b>, <b>Headers</b>, <b>Body</b> y <b>Auth</b> configurás los detalles antes de enviarla.</p>
+            </div>
+            <div class="compare-col">
+              <h4 class="m-PUT">Derecha — Respuesta</h4>
+              <p>Resultado del request: código de estado, tiempo de respuesta, body (formateado si es JSON) y headers de la respuesta.</p>
+            </div>
+          </div>
+        </div>`
+    },
+
+    {
+      id: 'que-es-api',
+      category: 'Fundamentos',
+      title: '¿Qué es una API?',
+      color: 'NEUTRAL',
+      html: `
+        <p>Una <b>API</b> (Application Programming Interface) es un conjunto de reglas que permite que dos programas se comuniquen entre sí, sin que cada uno necesite saber cómo funciona internamente el otro.</p>
+        <div class="block">
+          <h3>Analogía</h3>
+          <p>Es como un mesero en un restaurante: vos (cliente) le pedís algo al mesero (la API), el mesero lo lleva a la cocina (el servidor / la base de datos) y te trae la respuesta. No necesitás saber cómo se cocina, solo conocer el "menú" (los endpoints disponibles).</p>
+        </div>
+        <div class="block">
+          <h3>Tipos comunes</h3>
+          <ul>
+            <li><b>APIs web</b> — se consumen por HTTP, ej: la API de un clima, de un banco, de una red social. Es el foco de este curso.</li>
+            <li><b>APIs de librerías</b> — funciones que expone un lenguaje o framework para que las uses en tu código.</li>
+            <li><b>APIs del sistema operativo</b> — para acceder a archivos, hardware, etc.</li>
+          </ul>
+        </div>
+        <div class="block">
+          <h3>En resumen</h3>
+          <p>Si una app necesita "hablar" con otra (pedir datos, mandar datos, disparar una acción), lo hace a través de una API.</p>
+        </div>`
+    },
+
+    {
+      id: 'que-es-rest',
+      category: 'Fundamentos',
+      title: '¿Qué es REST?',
+      color: 'NEUTRAL',
+      html: `
+        <p><b>REST</b> (REpresentational State Transfer) es un <b>estilo de arquitectura</b> para diseñar APIs web, propuesto por Roy Fielding en el año 2000. No es un protocolo ni un estándar oficial: es un conjunto de convenciones que, si se siguen, hacen que una API sea consistente y fácil de predecir.</p>
+        <div class="block">
+          <h3>Principios clave</h3>
+          <ul>
+            <li><b>Recursos:</b> todo se modela como un recurso identificable por una URL (ej: <code>/usuarios</code>, <code>/usuarios/42</code>).</li>
+            <li><b>Verbos HTTP:</b> las acciones sobre esos recursos se expresan con los métodos HTTP (GET, POST, PUT, PATCH, DELETE) en vez de inventar endpoints como <code>/crearUsuario</code>.</li>
+            <li><b>Sin estado (stateless):</b> cada request lleva toda la información necesaria; el servidor no guarda sesión entre requests.</li>
+            <li><b>Representaciones:</b> el recurso se devuelve en un formato, normalmente <b>JSON</b>.</li>
+            <li><b>Códigos de estado HTTP:</b> la respuesta usa status codes estándar (200, 201, 404, 500...) para indicar el resultado.</li>
+          </ul>
+        </div>
+        <div class="block">
+          <h3>REST vs estilo RPC (no REST)</h3>
+          <div class="compare-row">
+            <div class="compare-col">
+              <h4 class="m-GET">Estilo REST</h4>
+              <div class="example-card"><pre>GET    /usuarios
+GET    /usuarios/42
+POST   /usuarios
+PUT    /usuarios/42
+PATCH  /usuarios/42
+DELETE /usuarios/42</pre></div>
+              <p style="font-size:12px;color:var(--text-muted)">El verbo HTTP indica la acción, la URL identifica el recurso.</p>
+            </div>
+            <div class="compare-col">
+              <h4 class="m-DELETE">Estilo RPC (no REST)</h4>
+              <div class="example-card"><pre>GET /obtenerUsuarios
+GET /obtenerUsuario?id=42
+POST /crearUsuario
+POST /actualizarUsuario?id=42
+POST /borrarUsuario?id=42</pre></div>
+              <p style="font-size:12px;color:var(--text-muted)">Todo con GET/POST, la acción va en el nombre del endpoint.</p>
+            </div>
+          </div>
+        </div>
+        <div class="block">
+          <h3>En resumen</h3>
+          <p>Una <b>"API REST"</b> es simplemente una API que sigue estos principios. Es la convención más usada hoy para construir APIs web, y es la que vas a practicar con este cliente HTTP.</p>
+        </div>`
+    },
+
+    {
+      id: 'concept-params',
+      category: 'Conceptos clave',
+      title: 'Path Params vs Query Params',
+      color: 'NEUTRAL',
+      html: `
+        <p>Las dos formas más comunes de mandar datos en la URL. No son lo mismo y se usan para cosas distintas.</p>
+        <div class="block">
+          <div class="compare-row">
+            <div class="compare-col">
+              <h4 class="m-GET">Path Param</h4>
+              <p>Identifica <b>un recurso específico</b>. Es parte de la estructura de la ruta.</p>
+              <div class="example-card"><pre>GET /usuarios/<b>42</b></pre></div>
+              <p style="font-size:12px;color:var(--text-muted)">→ "el usuario cuyo id es 42"</p>
+            </div>
+            <div class="compare-col">
+              <h4 class="m-POST">Query Param</h4>
+              <p>Filtra, ordena o pagina una <b>colección</b>. Va después del <code>?</code>.</p>
+              <div class="example-card"><pre>GET /usuarios<b>?rol=admin&page=2</b></pre></div>
+              <p style="font-size:12px;color:var(--text-muted)">→ "usuarios admin, página 2"</p>
+            </div>
+          </div>
+        </div>
+        <div class="block">
+          <h3>Regla simple</h3>
+          <p>Si identifica <b>quién</b> es el recurso → path param.<br>Si modifica <b>cómo</b> se devuelve la lista → query param.</p>
+        </div>`
+    },
+
+    {
+      id: 'get',
+      category: 'Métodos HTTP',
+      title: 'GET',
+      color: 'GET',
+      html: `
+        <p>Solicita datos de un recurso <b>sin modificarlo</b>. Es <b>seguro</b> (no cambia nada en el servidor) e <b>idempotente</b> (pedirlo 100 veces da siempre el mismo resultado).</p>
+        <div class="block">
+          <h3>Cuándo usarlo</h3>
+          <p>Leer un registro puntual, listar registros, buscar o filtrar. Nunca debería llevar body.</p>
+        </div>
+        <div class="block">
+          <h3>Ejemplo con Path Param</h3>
+          <div class="example-card"><div class="example-label">curl</div><pre>curl -X GET "https://api.ejemplo.com/usuarios/42"</pre></div>
+        </div>
+        <div class="block">
+          <h3>Ejemplo con Query Params</h3>
+          <div class="example-card"><div class="example-label">curl</div><pre>curl -X GET "https://api.ejemplo.com/usuarios?rol=admin&page=2&limit=10"</pre></div>
+          <div class="example-card"><div class="example-label">fetch (JS)</div><pre>fetch("https://api.ejemplo.com/usuarios?rol=admin")
+  .then(res => res.json())
+  .then(data => console.log(data));</pre></div>
+        </div>
+        <div class="block">
+          <h3>Respuesta esperada</h3>
+          <p><code>200 OK</code> con el recurso en el body. Si no existe: <code>404 Not Found</code>.</p>
+        </div>`
+    },
+
+    {
+      id: 'post',
+      category: 'Métodos HTTP',
+      title: 'POST',
+      color: 'POST',
+      html: `
+        <p>Crea un <b>nuevo recurso</b> en el servidor. <b>No</b> es idempotente: llamarlo dos veces crea dos recursos.</p>
+        <div class="block">
+          <h3>Cuándo usarlo</h3>
+          <p>Alta de un registro, login, envío de un formulario, disparar una acción. Los datos van en el <b>body</b>, no en query params.</p>
+        </div>
+        <div class="block">
+          <h3>Ejemplo</h3>
+          <div class="example-card"><div class="example-label">curl</div><pre>curl -X POST "https://api.ejemplo.com/usuarios" \\
+  -H "Content-Type: application/json" \\
+  -d '{"nombre":"Ana","email":"ana@mail.com"}'</pre></div>
+          <div class="example-card"><div class="example-label">fetch (JS)</div><pre>fetch("https://api.ejemplo.com/usuarios", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ nombre: "Ana", email: "ana@mail.com" })
+});</pre></div>
+        </div>
+        <div class="block">
+          <h3>Respuesta esperada</h3>
+          <p><code>201 Created</code>, a veces con header <code>Location</code> apuntando al nuevo recurso.</p>
+        </div>`
+    },
+
+    {
+      id: 'put',
+      category: 'Métodos HTTP',
+      title: 'PUT',
+      color: 'PUT',
+      html: `
+        <p><b>Reemplaza por completo</b> un recurso existente, identificado por un path param. Es <b>idempotente</b>: mandarlo dos veces con el mismo body da el mismo resultado.</p>
+        <div class="block">
+          <h3>Cuándo usarlo</h3>
+          <p>Actualizar <b>todos</b> los campos de un recurso. Hay que enviar el objeto completo, aunque algún campo no cambie.</p>
+        </div>
+        <div class="block">
+          <h3>Ejemplo</h3>
+          <div class="example-card"><div class="example-label">curl</div><pre>curl -X PUT "https://api.ejemplo.com/usuarios/42" \\
+  -H "Content-Type: application/json" \\
+  -d '{"nombre":"Ana","email":"ana@nuevo.com","rol":"admin"}'</pre></div>
+        </div>
+        <div class="block">
+          <h3>Respuesta esperada</h3>
+          <p><code>200 OK</code> (o <code>204 No Content</code>) con el recurso actualizado.</p>
+        </div>`
+    },
+
+    {
+      id: 'patch',
+      category: 'Métodos HTTP',
+      title: 'PATCH',
+      color: 'PATCH',
+      html: `
+        <p>Actualiza <b>parcialmente</b> un recurso: solo los campos que se envían. No siempre es idempotente.</p>
+        <div class="block">
+          <h3>Cuándo usarlo</h3>
+          <p>Cambiar un campo puntual sin reenviar todo el objeto.</p>
+        </div>
+        <div class="block">
+          <h3>Ejemplo</h3>
+          <div class="example-card"><div class="example-label">curl</div><pre>curl -X PATCH "https://api.ejemplo.com/usuarios/42" \\
+  -H "Content-Type: application/json" \\
+  -d '{"email":"ana@nuevo.com"}'</pre></div>
+        </div>
+        <div class="block">
+          <h3>Diferencia clave con PUT</h3>
+          <p><b>PUT</b> = reemplazo total del recurso. <b>PATCH</b> = cambio parcial, solo lo que mandás.</p>
+        </div>`
+    },
+
+    {
+      id: 'delete',
+      category: 'Métodos HTTP',
+      title: 'DELETE',
+      color: 'DELETE',
+      html: `
+        <p>Elimina el recurso identificado por un path param. Es <b>idempotente</b>: borrarlo dos veces deja el mismo resultado (ya no existe).</p>
+        <div class="block">
+          <h3>Cuándo usarlo</h3>
+          <p>Borrar un registro puntual. Normalmente no lleva body.</p>
+        </div>
+        <div class="block">
+          <h3>Ejemplo</h3>
+          <div class="example-card"><div class="example-label">curl</div><pre>curl -X DELETE "https://api.ejemplo.com/usuarios/42"</pre></div>
+        </div>
+        <div class="block">
+          <h3>Respuesta esperada</h3>
+          <p><code>200 OK</code> o <code>204 No Content</code>. Si ya no existe: <code>404 Not Found</code>.</p>
+        </div>`
+    },
+
+    {
+      id: 'head',
+      category: 'Métodos HTTP',
+      title: 'HEAD',
+      color: 'NEUTRAL',
+      html: `
+        <p>Igual que <b>GET</b> pero el servidor <b>no devuelve body</b>, solo headers.</p>
+        <div class="block">
+          <h3>Cuándo usarlo</h3>
+          <ul>
+            <li>Chequear si un recurso existe sin descargarlo.</li>
+            <li>Conocer su tamaño (<code>Content-Length</code>).</li>
+            <li>Saber si cambió (<code>ETag</code> / <code>Last-Modified</code>) antes de pedirlo entero con GET.</li>
+          </ul>
+        </div>
+        <div class="block">
+          <h3>Ejemplo</h3>
+          <div class="example-card"><div class="example-label">curl</div><pre>curl -I "https://api.ejemplo.com/usuarios/42"</pre></div>
+        </div>`
+    },
+
+    {
+      id: 'options',
+      category: 'Métodos HTTP',
+      title: 'OPTIONS',
+      color: 'NEUTRAL',
+      html: `
+        <p>Pregunta al servidor qué métodos están permitidos en un endpoint.</p>
+        <div class="block">
+          <h3>Cuándo se usa</h3>
+          <p>El navegador lo manda automáticamente como <b>preflight</b> antes de un POST/PUT/DELETE entre orígenes distintos (CORS), para confirmar que el servidor lo permite. Rara vez se llama a mano.</p>
+        </div>
+        <div class="block">
+          <h3>Ejemplo</h3>
+          <div class="example-card"><div class="example-label">curl</div><pre>curl -X OPTIONS "https://api.ejemplo.com/usuarios" -i</pre></div>
+          <p style="font-size:12px;color:var(--text-muted)">La respuesta trae un header <code>Allow: GET, POST, PUT, DELETE</code> con los métodos soportados.</p>
+        </div>`
+    },
+
+    {
+      id: 'headers',
+      category: 'Headers',
+      title: 'Headers',
+      color: 'NEUTRAL',
+      html: `
+        <p>Metadata que viaja junto a la request o la response. No es el contenido en sí, sino información <b>sobre</b> el contenido.</p>
+        <div class="block">
+          <h3>Comunes en la request</h3>
+          <ul>
+            <li><code>Content-Type</code> — formato del body que estás enviando (<code>application/json</code>, <code>application/x-www-form-urlencoded</code>, <code>text/plain</code>).</li>
+            <li><code>Authorization</code> — credenciales: Bearer token, Basic, API key.</li>
+            <li><code>Accept</code> — formato que esperás recibir como respuesta.</li>
+          </ul>
+        </div>
+        <div class="block">
+          <h3>Comunes en la response</h3>
+          <ul>
+            <li><code>Content-Type</code>, <code>Content-Length</code></li>
+            <li><code>Set-Cookie</code></li>
+            <li><code>Cache-Control</code>, <code>ETag</code></li>
+          </ul>
+        </div>
+        <div class="block">
+          <h3>Ejemplo</h3>
+          <div class="example-card"><div class="example-label">curl</div><pre>curl -X GET "https://api.ejemplo.com/usuarios" \\
+  -H "Authorization: Bearer eyJhbGci..." \\
+  -H "Accept: application/json"</pre></div>
+        </div>`
+    },
+
+    {
+      id: 'body',
+      category: 'Body',
+      title: 'Tipos de Body',
+      color: 'NEUTRAL',
+      html: `
+        <div class="block">
+          <h3>JSON</h3>
+          <p>El más usado hoy. <code>Content-Type: application/json</code>.</p>
+          <div class="example-card"><pre>{ "nombre": "Ana" }</pre></div>
+        </div>
+        <div class="block">
+          <h3>Form (urlencoded)</h3>
+          <p>El clásico de los formularios HTML. <code>Content-Type: application/x-www-form-urlencoded</code>.</p>
+          <div class="example-card"><pre>nombre=Ana&email=ana%40mail.com</pre></div>
+        </div>
+        <div class="block">
+          <h3>Text</h3>
+          <p>Texto plano sin estructura. <code>Content-Type: text/plain</code>.</p>
+        </div>
+        <div class="block">
+          <h3>None</h3>
+          <p>Sin body — lo normal en <code>GET</code>, <code>HEAD</code> y <code>DELETE</code>.</p>
+        </div>`
+    },
+
+    {
+      id: 'auth',
+      category: 'Autenticación',
+      title: 'Tipos de Auth',
+      color: 'NEUTRAL',
+      html: `
+        <div class="block">
+          <h3>Bearer Token</h3>
+          <p><code>Authorization: Bearer &lt;token&gt;</code>. Usado con JWT/OAuth2, el más común en APIs modernas.</p>
+          <div class="example-card"><pre>Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...</pre></div>
+        </div>
+        <div class="block">
+          <h3>Basic Auth</h3>
+          <p><code>Authorization: Basic base64(usuario:contraseña)</code>. Simple pero inseguro sin HTTPS — evitar en producción.</p>
+          <div class="example-card"><pre>Authorization: Basic YWRtaW46MTIzNA==</pre></div>
+        </div>
+        <div class="block">
+          <h3>API Key</h3>
+          <p>Header custom (ej: <code>X-API-Key</code>). Común en APIs públicas para identificar la app que consume el servicio.</p>
+          <div class="example-card"><pre>X-API-Key: abc123def456</pre></div>
+        </div>`
+    },
+
+  ];
+
+  function renderSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    let lastCategory = null;
+    let html = '';
+    TOPICS.forEach(t => {
+      if (t.category !== lastCategory) {
+        html += `<div class="category-title">${t.category}</div>`;
+        lastCategory = t.category;
+      }
+      html += `<div class="topic-item" data-id="${t.id}" onclick="selectTopic('${t.id}')">
+        <span class="topic-dot bg-${t.color}"></span>${t.title}
+      </div>`;
+    });
+    sidebar.innerHTML = html;
+  }
+
+  function selectTopic(id) {
+    const topic = TOPICS.find(t => t.id === id);
+    if (!topic) return;
+
+    document.querySelectorAll('.topic-item').forEach(el => {
+      el.classList.toggle('active', el.dataset.id === id);
+    });
+
+    document.getElementById('content').innerHTML = `
+      <div class="content-header">
+        <div class="content-title">${topic.title}</div>
+        <div class="content-badge bg-${topic.color} m-${topic.color}">${topic.category}</div>
+      </div>
+      ${topic.html}
+    `;
+  }
+
+  renderSidebar();
+  selectTopic(TOPICS[0].id);
+</script>
+</body>
+</html>
